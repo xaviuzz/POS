@@ -1,15 +1,18 @@
-import { contextBridge } from 'electron'
-import { IpcEmitter } from '@electron-toolkit/typed-ipc/renderer'
+import { contextBridge, ipcRenderer } from 'electron'
 import type { IpcChannels } from '../shared/ipc'
 
-const emitter = new IpcEmitter<IpcChannels>()
+type PosApiContract = {
+  [K in keyof IpcChannels]: (
+    ...args: Parameters<IpcChannels[K]>
+  ) => Promise<ReturnType<IpcChannels[K]>>
+}
 
-const api = {
-  getCatalog: () => emitter.invoke('getCatalog'),
-  getCurrentSale: () => emitter.invoke('getCurrentSale'),
-  addItem: (itemId: string) => emitter.invoke('addItem', itemId),
-  payWithCash: () => emitter.invoke('payWithCash'),
-  abandonSale: () => emitter.invoke('abandonSale')
+const api: PosApiContract = {
+  getCatalog: () => ipcRenderer.invoke('getCatalog'),
+  getCurrentSale: () => ipcRenderer.invoke('getCurrentSale'),
+  addItem: (itemId: string) => ipcRenderer.invoke('addItem', itemId),
+  payWithCash: () => ipcRenderer.invoke('payWithCash'),
+  abandonSale: () => ipcRenderer.invoke('abandonSale')
 }
 
 export type PosApi = typeof api

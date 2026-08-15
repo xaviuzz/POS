@@ -1,5 +1,5 @@
 import { join } from 'node:path'
-import { app, BrowserWindow } from 'electron'
+import { app, BrowserWindow, Menu } from 'electron'
 import { IpcListener } from '@electron-toolkit/typed-ipc/main'
 import { addItem, createSale, payWithCash } from '../domain/sale'
 import type { Sale } from '../domain/types'
@@ -87,6 +87,7 @@ function createWindow(): void {
 }
 
 app.whenReady().then(() => {
+  Menu.setApplicationMenu(null)
   createWindow()
 
   app.on('activate', () => {
