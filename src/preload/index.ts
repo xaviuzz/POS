@@ -12,7 +12,8 @@ const api: PosApiContract = {
   getCurrentSale: () => ipcRenderer.invoke('getCurrentSale'),
   addItem: (itemId: string) => ipcRenderer.invoke('addItem', itemId),
   payWithCash: () => ipcRenderer.invoke('payWithCash'),
-  abandonSale: () => ipcRenderer.invoke('abandonSale')
+  abandonSale: () => ipcRenderer.invoke('abandonSale'),
+  quit: () => ipcRenderer.invoke('quit')
 }
 
 export type PosApi = typeof api

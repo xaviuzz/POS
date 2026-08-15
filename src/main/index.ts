@@ -68,6 +68,8 @@ ipc.handle('abandonSale', () => {
   return currentSale
 })
 
+ipc.handle('quit', () => app.quit())
+
 function createWindow(): void {
   const win = new BrowserWindow({
     width: 1100,

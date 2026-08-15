@@ -7,4 +7,5 @@ export type IpcChannels = {
   addItem: (itemId: string) => Sale
   payWithCash: () => PaymentResult
   abandonSale: () => Sale
+  quit: () => void
 }

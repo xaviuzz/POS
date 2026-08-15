@@ -13,7 +13,7 @@ Suppress the native menu entirely and add a small in-app exit button that quits 
 ## User Stories
 
 1. [x] As a cashier, I want the app to not show any OS menu bar, so that the screen stays focused on ringing up sales.
-2. [ ] As a cashier, I want a visible exit button, so that I can close the register without relying on window-manager controls.
+2. [x] As a cashier, I want a visible exit button, so that I can close the register without relying on window-manager controls.
 3. [ ] As a cashier, I want to be asked to confirm before exiting if I have unpaid items on the current sale, so that I don't lose a sale by clicking exit by accident.
 4. [ ] As a cashier, I want to exit immediately with no prompt if the current sale is empty, so that closing the app at the end of a shift is quick.
 
@@ -38,6 +38,7 @@ Suppress the native menu entirely and add a small in-app exit button that quits 
 ## Comments
 
 - Story 1 implemented: `Menu.setApplicationMenu(null)` called unconditionally in `app.whenReady()` (`src/main/index.ts:90`). No unit test added, per Testing Decisions (thin Electron wiring, deferred to e2e).
+- Story 2 implemented: `quit` IPC channel added (`src/shared/ipc.ts`, `src/preload/index.ts`, `src/main/index.ts:71` — `ipc.handle('quit', () => app.quit())`, following the exact `abandonSale` pattern), and a fixed bottom-right pill `ExitButton` (`src/renderer/src/components/ExitButton.tsx`) wired into both screens of `App.tsx`. Clicking it quits unconditionally for now — the confirmation gate (stories 3–4) isn't wired in yet. Styled with `var(--color-danger)`/`var(--color-danger-text)` tokens per the theming spec, which aren't defined in `index.css` yet (theming spec is still `ready-for-agent`), so the button currently renders unstyled/transparent until that spec lands. No unit test added — no branching behavior yet to cover; component tests land with the confirmation modal in story 3, per Testing Decisions.
 
 ## Further Notes
 
