@@ -1,0 +1,14 @@
+{
+  "items": [
+    { "id": "coffee-drip", "name": "Drip Coffee", "price": 3.0 },
+    { "id": "coffee-latte", "name": "Latte", "price": 4.5 },
+    { "id": "tea-green", "name": "Green Tea", "price": 3.25 },
+    { "id": "pastry-croissant", "name": "Croissant", "price": 3.75 },
+    { "id": "pastry-muffin", "name": "Muffin", "price": 3.5 },
+    { "id": "sandwich-turkey", "name": "Turkey Sandwich", "price": 7.5 },
+    { "id": "water-bottle", "name": "Bottled Water", "price": 2.0 },
+    { "id": "mug-branded", "name": "Branded Mug", "price": 12.0 },
+    { "id": "sticker-logo", "name": "Logo Sticker", "price": 1.5 },
+    { "id": "sample-cookie", "name": "Cookie Sample", "price": 0 }
+  ]
+}

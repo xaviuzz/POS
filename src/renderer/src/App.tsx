@@ -1,0 +1,70 @@
+import { useEffect, useState } from 'react'
+import type { Item, Sale } from '@domain/types'
+import { ItemGrid } from '@renderer/components/ItemGrid'
+import { Receipt } from '@renderer/components/Receipt'
+import { SaleSummary } from '@renderer/components/SaleSummary'
+
+export function App() {
+  const [catalog, setCatalog] = useState<Item[]>([])
+  const [sale, setSale] = useState<Sale | null>(null)
+  const [receipt, setReceipt] = useState<Sale | null>(null)
+  const [paying, setPaying] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    Promise.all([window.pos.getCatalog(), window.pos.getCurrentSale()])
+      .then(([catalogItems, currentSale]) => {
+        setCatalog(catalogItems)
+        setSale(currentSale)
+      })
+      .catch(() => setError('Failed to load the register. Please restart the app.'))
+  }, [])
+
+  async function handleSelectItem(item: Item) {
+    const updated = await window.pos.addItem(item.id)
+    setSale(updated)
+  }
+
+  async function handlePay() {
+    setPaying(true)
+    setError(null)
+    try {
+      const result = await window.pos.payWithCash()
+      if (result.ok) {
+        setReceipt(result.sale)
+        setSale(await window.pos.getCurrentSale())
+      } else {
+        setError(result.error)
+      }
+    } finally {
+      setPaying(false)
+    }
+  }
+
+  async function handleAbandon() {
+    setSale(await window.pos.abandonSale())
+  }
+
+  if (receipt) {
+    return (
+      <main className="h-screen bg-slate-100 p-6">
+        <Receipt sale={receipt} onNewSale={() => setReceipt(null)} />
+      </main>
+    )
+  }
+
+  return (
+    <main className="grid h-screen grid-cols-1 gap-6 bg-slate-100 p-6 lg:grid-cols-[1fr_320px]">
+      <section className="overflow-y-auto">
+        <h1 className="mb-4 text-lg font-semibold text-slate-900">Catalog</h1>
+        <ItemGrid items={catalog} onSelect={handleSelectItem} disabled={paying} />
+      </section>
+      <section className="min-h-0">
+        {sale && (
+          <SaleSummary sale={sale} onPay={handlePay} onAbandon={handleAbandon} paying={paying} />
+        )}
+        {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
+      </section>
+    </main>
+  )
+}

@@ -1,0 +1,10 @@
+node_modules/
+dist/
+dist-electron/
+release/
+*.local
+.claude/settings.local.json
+.DS_Store
+
+# runtime data, not committed
+data/sales.json

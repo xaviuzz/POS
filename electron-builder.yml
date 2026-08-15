@@ -1,0 +1,16 @@
+appId: com.pos.register
+productName: POS
+directories:
+  output: release
+files:
+  - dist/**/*
+  - dist-electron/**/*
+extraResources:
+  - from: data/catalog.json
+    to: data/catalog.json
+linux:
+  target: AppImage
+mac:
+  target: dmg
+win:
+  target: nsis
