@@ -18,7 +18,10 @@ const api: PosApiContract = {
   getEnabledPlugins: () => ipcRenderer.invoke('getEnabledPlugins'),
   getPluginData: (pluginId: string, itemIds: string[]) =>
     ipcRenderer.invoke('getPluginData', pluginId, itemIds),
-  getPluginManifests: () => ipcRenderer.invoke('getPluginManifests')
+  getPluginManifests: () => ipcRenderer.invoke('getPluginManifests'),
+  getInstalledPlugins: () => ipcRenderer.invoke('getInstalledPlugins'),
+  applyPluginChanges: (changes: Record<string, boolean>) =>
+    ipcRenderer.invoke('applyPluginChanges', changes)
 }
 
 export type PosApi = typeof api

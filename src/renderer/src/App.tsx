@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { Item, Sale } from '@domain/types'
 import { ExitButton } from '@renderer/components/ExitButton'
 import { ItemGrid } from '@renderer/components/ItemGrid'
+import { OptionsButton } from '@renderer/components/OptionsButton'
 import { Receipt } from '@renderer/components/Receipt'
 import { SaleSummary } from '@renderer/components/SaleSummary'
 import { loadPluginData, type PluginDataByPlugin } from '@renderer/lib/plugins'
@@ -65,6 +66,7 @@ export function App() {
           <Receipt sale={receipt} onNewSale={() => setReceipt(null)} />
         </main>
         <ExitButton sale={sale} />
+        <OptionsButton />
       </>
     )
   }
@@ -90,6 +92,7 @@ export function App() {
         </section>
       </main>
       <ExitButton sale={sale} />
+      <OptionsButton />
     </>
   )
 }

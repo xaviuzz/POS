@@ -5,7 +5,7 @@ import { IpcListener } from '@electron-toolkit/typed-ipc/main'
 import { addItem, createSale, payWithCash } from '../domain/sale'
 import type { Sale } from '../domain/types'
 import { readCatalog } from '../persistence/catalogRepository'
-import { readEnabledPlugins } from '../persistence/pluginsRepository'
+import { readEnabledPlugins, writePluginChanges } from '../persistence/pluginsRepository'
 import { appendSale } from '../persistence/salesRepository'
 import { readTheme } from '../persistence/themeRepository'
 import type { IpcChannels } from '../shared/ipc'
@@ -29,7 +29,8 @@ const themesDir = join(dataDir, 'themes')
 const pluginsConfigPath = join(app.getPath('userData'), 'plugins.config.json')
 const salesPath = join(app.getPath('userData'), 'sales.json')
 
-const pluginsReady = readEnabledPlugins(pluginsConfigPath).then((enabledIds) =>
+const enabledIdsReady = readEnabledPlugins(pluginsConfigPath)
+const pluginsReady = enabledIdsReady.then((enabledIds) =>
   loadPlugins(pluginsDir, new Set(enabledIds))
 )
 pluginsReady.then(({ failures }) => {
@@ -104,6 +105,30 @@ ipc.handle('getPluginManifests', async () => {
   const { mainModules, manifests } = await pluginsReady
   const loadedIds = new Set(mainModules.map((module) => module.id))
   return manifests.filter((manifest) => loadedIds.has(manifest.id))
+})
+
+ipc.handle('getInstalledPlugins', async () => {
+  const [{ manifests }, enabledIds] = await Promise.all([pluginsReady, enabledIdsReady])
+  const enabledSet = new Set(enabledIds)
+  return manifests.map((manifest) => ({
+    id: manifest.id,
+    version: manifest.version,
+    enabled: enabledSet.has(manifest.id)
+  }))
+})
+
+ipc.handle('applyPluginChanges', async (_event, changes) => {
+  await writePluginChanges(pluginsConfigPath, changes)
+
+  if (!app.isPackaged) {
+    console.warn(
+      '[plugins] Saved plugin changes. Skipping self-relaunch in dev — restart `npm run dev` manually to apply them, since exiting here would also kill the Vite dev server the relaunched window depends on.'
+    )
+    return
+  }
+
+  app.relaunch()
+  app.exit()
 })
 
 function registerPluginProtocol(): void {

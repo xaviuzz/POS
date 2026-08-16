@@ -18,3 +18,9 @@ export interface PluginManifest {
   renderer: string
   slot: string
 }
+
+export interface InstalledPlugin {
+  id: string
+  version: string
+  enabled: boolean
+}
