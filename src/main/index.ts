@@ -4,18 +4,26 @@ import { IpcListener } from '@electron-toolkit/typed-ipc/main'
 import { addItem, createSale, payWithCash } from '../domain/sale'
 import type { Sale } from '../domain/types'
 import { readCatalog } from '../persistence/catalogRepository'
+import { readEnabledPlugins } from '../persistence/pluginsRepository'
 import { appendSale } from '../persistence/salesRepository'
 import { readTheme } from '../persistence/themeRepository'
 import type { IpcChannels } from '../shared/ipc'
 import { CASHIER } from './cashier'
+import { createPluginMainModules } from './plugins/registry'
 
 const dataDir = app.isPackaged
   ? join(process.resourcesPath, 'data')
   : join(app.getAppPath(), 'data')
+const pluginsDir = app.isPackaged
+  ? join(process.resourcesPath, 'plugins')
+  : join(app.getAppPath(), 'plugins')
 const catalogPath = join(dataDir, 'catalog.json')
 const themeConfigPath = join(dataDir, 'theme-config.json')
 const themesDir = join(dataDir, 'themes')
+const pluginsConfigPath = join(dataDir, 'plugins.config.json')
 const salesPath = join(app.getPath('userData'), 'sales.json')
+
+const pluginMainModules = createPluginMainModules(pluginsDir)
 
 let currentSale: Sale = createSale(CASHIER)
 let paymentInFlight = false
@@ -67,6 +75,13 @@ ipc.handle('abandonSale', () => {
 ipc.handle('quit', () => app.quit())
 
 ipc.handle('getTheme', () => readTheme(themeConfigPath, themesDir))
+
+ipc.handle('getEnabledPlugins', () => readEnabledPlugins(pluginsConfigPath))
+
+ipc.handle('getPluginData', (_event, pluginId, itemIds) => {
+  const plugin = pluginMainModules.find((candidate) => candidate.id === pluginId)
+  return plugin ? plugin.getData(itemIds) : Promise.resolve({})
+})
 
 function createWindow(): void {
   const win = new BrowserWindow({

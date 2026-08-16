@@ -1,15 +1,18 @@
 import type { Item } from '@domain/types'
+import { ItemCardImageSlot } from '@renderer/components/ItemCardImageSlot'
 import { Card, CardContent } from '@renderer/components/ui/card'
 import { cn } from '@renderer/lib/utils'
 import { formatPrice } from '@renderer/lib/format'
+import type { PluginDataByPlugin } from '@renderer/lib/plugins'
 
 interface ItemGridProps {
   items: Item[]
   onSelect: (item: Item) => void
   disabled?: boolean
+  pluginData?: PluginDataByPlugin
 }
 
-export function ItemGrid({ items, onSelect, disabled = false }: ItemGridProps) {
+export function ItemGrid({ items, onSelect, disabled = false, pluginData = {} }: ItemGridProps) {
   if (items.length === 0) {
     return <p className="text-sm text-[var(--color-text-muted)]">No items in the catalog.</p>
   }
@@ -37,6 +40,7 @@ export function ItemGrid({ items, onSelect, disabled = false }: ItemGridProps) {
               : 'cursor-pointer hover:border-[var(--color-text-muted)] hover:bg-[var(--color-background)]'
           )}
         >
+          <ItemCardImageSlot item={item} pluginData={pluginData} />
           <CardContent className="flex flex-col gap-1 pt-4">
             <span className="font-medium text-[var(--color-text)]">{item.name}</span>
             <span className="text-sm text-[var(--color-text-muted)]">

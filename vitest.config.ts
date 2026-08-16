@@ -16,7 +16,8 @@ export default defineConfig({
     include: [
       'src/domain/**/*.test.ts',
       'src/persistence/**/*.test.ts',
-      'src/renderer/**/*.test.tsx'
+      'src/renderer/**/*.test.tsx',
+      'plugins/**/*.test.ts'
     ]
   }
 })

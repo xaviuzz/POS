@@ -14,7 +14,10 @@ const api: PosApiContract = {
   payWithCash: () => ipcRenderer.invoke('payWithCash'),
   abandonSale: () => ipcRenderer.invoke('abandonSale'),
   quit: () => ipcRenderer.invoke('quit'),
-  getTheme: () => ipcRenderer.invoke('getTheme')
+  getTheme: () => ipcRenderer.invoke('getTheme'),
+  getEnabledPlugins: () => ipcRenderer.invoke('getEnabledPlugins'),
+  getPluginData: (pluginId: string, itemIds: string[]) =>
+    ipcRenderer.invoke('getPluginData', pluginId, itemIds)
 }
 
 export type PosApi = typeof api

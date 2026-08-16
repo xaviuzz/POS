@@ -12,6 +12,14 @@ extraResources:
     to: data/theme-config.json
   - from: data/themes
     to: data/themes
+  - from: data/plugins.config.json
+    to: data/plugins.config.json
+  - from: plugins
+    to: plugins
+    filter:
+      - '**/*'
+      - '!**/*.ts'
+      - '!**/*.tsx'
 linux:
   target: AppImage
 mac:

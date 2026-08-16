@@ -4,6 +4,7 @@ import { ExitButton } from '@renderer/components/ExitButton'
 import { ItemGrid } from '@renderer/components/ItemGrid'
 import { Receipt } from '@renderer/components/Receipt'
 import { SaleSummary } from '@renderer/components/SaleSummary'
+import { loadPluginData, type PluginDataByPlugin } from '@renderer/lib/plugins'
 
 export function App() {
   const [catalog, setCatalog] = useState<Item[]>([])
@@ -11,12 +12,14 @@ export function App() {
   const [receipt, setReceipt] = useState<Sale | null>(null)
   const [paying, setPaying] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [pluginData, setPluginData] = useState<PluginDataByPlugin>({})
 
   useEffect(() => {
     Promise.all([window.pos.getCatalog(), window.pos.getCurrentSale()])
-      .then(([catalogItems, currentSale]) => {
+      .then(async ([catalogItems, currentSale]) => {
         setCatalog(catalogItems)
         setSale(currentSale)
+        setPluginData(await loadPluginData(catalogItems.map((item) => item.id)))
       })
       .catch(() => setError('Failed to load the register. Please restart the app.'))
   }, [])
@@ -62,7 +65,12 @@ export function App() {
       <main className="grid h-screen grid-cols-1 gap-6 bg-[var(--color-background)] p-6 pb-20 lg:grid-cols-[1fr_320px]">
         <section className="overflow-y-auto">
           <h1 className="mb-4 text-lg font-semibold text-[var(--color-text)]">Catalog</h1>
-          <ItemGrid items={catalog} onSelect={handleSelectItem} disabled={paying} />
+          <ItemGrid
+            items={catalog}
+            onSelect={handleSelectItem}
+            disabled={paying}
+            pluginData={pluginData}
+          />
         </section>
         <section className="min-h-0">
           {sale && (

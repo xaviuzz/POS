@@ -8,4 +8,6 @@ export type IpcChannels = {
   abandonSale: () => Sale
   quit: () => void
   getTheme: () => Theme
+  getEnabledPlugins: () => string[]
+  getPluginData: (pluginId: string, itemIds: string[]) => Record<string, unknown>
 }

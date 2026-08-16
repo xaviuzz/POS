@@ -1,0 +1,12 @@
+import type { ReactNode } from 'react'
+import type { Item } from '../domain/types'
+
+export interface PluginMainModule<TData> {
+  id: string
+  getData: (itemIds: string[]) => Promise<Record<string, TData>>
+}
+
+export interface PluginRendererModule<TData> {
+  id: string
+  render: (item: Item, data: TData) => ReactNode
+}
