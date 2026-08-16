@@ -1,5 +1,7 @@
 # Plugin architecture: static registries and a typed data bridge
 
+> **Superseded in part by [ADR-0004](0004-external-plugin-loading.md)**: the static-registry/build-time-import mechanism and the "activation is restart-only, config hand-edited" stance below were designed for repo-authored plugins and no longer hold once plugins are authored externally and dropped in after install. The extension-point design in this ADR — one fixed card-image slot, the typed `PluginMainModule`/`PluginRendererModule` data bridge — is unchanged and still governs.
+
 We're introducing a plugin system so optional functionality (starting with decorating each Item's card with an image) can be added without growing the core app's UI/logic for every feature a store might or might not want. A plugin is a plain TypeScript module folder under `plugins/<name>/`, self-contained (its own code, data, and assets) — not a separately versioned npm package, since this is a single-repo desktop app with no plugin marketplace or independent install story.
 
 Each plugin ships two entry points, one per Electron process it needs to touch: `main.ts` for data resolution (has `fs`/Node access, like the rest of main) and `renderer.tsx` for the UI it contributes (has React, like the rest of the renderer). A plugin can't share one entry module across both, because Vite bundles main and renderer as separate targets with disjoint capabilities (`docs/adr/0002-vite-plugin-electron-build-workarounds.md`).
