@@ -11,7 +11,7 @@ interface ItemGridProps {
 
 export function ItemGrid({ items, onSelect, disabled = false }: ItemGridProps) {
   if (items.length === 0) {
-    return <p className="text-sm text-slate-500">No items in the catalog.</p>
+    return <p className="text-sm text-[var(--color-text-muted)]">No items in the catalog.</p>
   }
 
   function select(item: Item) {
@@ -34,12 +34,14 @@ export function ItemGrid({ items, onSelect, disabled = false }: ItemGridProps) {
             'transition-colors',
             disabled
               ? 'cursor-not-allowed opacity-50'
-              : 'cursor-pointer hover:border-slate-400 hover:bg-slate-50'
+              : 'cursor-pointer hover:border-[var(--color-text-muted)] hover:bg-[var(--color-background)]'
           )}
         >
           <CardContent className="flex flex-col gap-1 pt-4">
-            <span className="font-medium text-slate-900">{item.name}</span>
-            <span className="text-sm text-slate-500">{formatPrice(item.price)}</span>
+            <span className="font-medium text-[var(--color-text)]">{item.name}</span>
+            <span className="text-sm text-[var(--color-text-muted)]">
+              {formatPrice(item.price)}
+            </span>
           </CardContent>
         </Card>
       ))}

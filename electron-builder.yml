@@ -8,6 +8,10 @@ files:
 extraResources:
   - from: data/catalog.json
     to: data/catalog.json
+  - from: data/theme-config.json
+    to: data/theme-config.json
+  - from: data/themes
+    to: data/themes
 linux:
   target: AppImage
 mac:

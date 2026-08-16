@@ -17,7 +17,6 @@ function open(filePath: string): Low<SalesData> {
   return new Low<SalesData>(new JSONFile(filePath), { sales: [] })
 }
 
-/** Append-only: existing entries are never modified or removed. */
 export async function appendSale(filePath: string, sale: Sale): Promise<void> {
   const db = open(filePath)
   await db.read()

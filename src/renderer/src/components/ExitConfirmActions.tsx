@@ -11,10 +11,7 @@ export function ExitConfirmActions({ onConfirm, onCancel }: ExitConfirmActionsPr
       <Button variant="outline" onClick={onCancel}>
         Cancel
       </Button>
-      <Button
-        onClick={onConfirm}
-        className="bg-[var(--color-danger)] text-[var(--color-danger-text)] hover:opacity-90"
-      >
+      <Button variant="destructive" onClick={onConfirm}>
         Exit anyway
       </Button>
     </div>

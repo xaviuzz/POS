@@ -14,7 +14,7 @@ export function ExitConfirmDialog({ onConfirm, onCancel }: ExitConfirmDialogProp
           <CardTitle>Exit without finishing this sale?</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-[var(--color-text-muted)]">
             The current sale has items on it. Exiting now will discard it.
           </p>
           <ExitConfirmActions onConfirm={onConfirm} onCancel={onCancel} />

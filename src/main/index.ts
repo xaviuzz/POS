@@ -5,19 +5,18 @@ import { addItem, createSale, payWithCash } from '../domain/sale'
 import type { Sale } from '../domain/types'
 import { readCatalog } from '../persistence/catalogRepository'
 import { appendSale } from '../persistence/salesRepository'
+import { readTheme } from '../persistence/themeRepository'
 import type { IpcChannels } from '../shared/ipc'
 import { CASHIER } from './cashier'
 
-// Catalog ships with the app (read-only seed data, copied to resourcesPath
-// by electron-builder's extraResources); sales are written to the per-user
-// data directory so they survive app updates.
-const catalogPath = app.isPackaged
-  ? join(process.resourcesPath, 'data', 'catalog.json')
-  : join(app.getAppPath(), 'data', 'catalog.json')
+const dataDir = app.isPackaged
+  ? join(process.resourcesPath, 'data')
+  : join(app.getAppPath(), 'data')
+const catalogPath = join(dataDir, 'catalog.json')
+const themeConfigPath = join(dataDir, 'theme-config.json')
+const themesDir = join(dataDir, 'themes')
 const salesPath = join(app.getPath('userData'), 'sales.json')
 
-// The single in-progress Sale lives only in memory — it is never persisted
-// until payment succeeds, and abandoning it just discards this reference.
 let currentSale: Sale = createSale(CASHIER)
 let paymentInFlight = false
 
@@ -33,7 +32,6 @@ ipc.handle('addItem', async (_event, itemId) => {
   if (!item) {
     throw new Error(`Unknown item: ${itemId}`)
   }
-  // Price/name always come from the catalog, never from the renderer.
   currentSale = addItem(currentSale, item)
   return currentSale
 })
@@ -52,8 +50,6 @@ ipc.handle('payWithCash', async () => {
   paymentInFlight = true
   try {
     await appendSale(salesPath, result.sale)
-    // Only reset if nothing was added to the Sale while the write was in
-    // flight — otherwise that addition would be silently discarded.
     if (currentSale === saleBeingPaid) {
       currentSale = createSale(CASHIER)
     }
@@ -69,6 +65,8 @@ ipc.handle('abandonSale', () => {
 })
 
 ipc.handle('quit', () => app.quit())
+
+ipc.handle('getTheme', () => readTheme(themeConfigPath, themesDir))
 
 function createWindow(): void {
   const win = new BrowserWindow({

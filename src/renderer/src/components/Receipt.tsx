@@ -17,16 +17,18 @@ export function Receipt({ sale, onNewSale }: ReceiptProps) {
         <CardHeader>
           <CardTitle>Receipt</CardTitle>
           {sale.completedAt && (
-            <p className="text-xs text-slate-500">{formatTimestamp(sale.completedAt)}</p>
+            <p className="text-xs text-[var(--color-text-muted)]">
+              {formatTimestamp(sale.completedAt)}
+            </p>
           )}
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           <LineList lines={sale.lines} />
-          <div className="flex items-center justify-between border-t border-slate-200 pt-3 text-base font-semibold">
+          <div className="flex items-center justify-between border-t border-[var(--color-border)] pt-3 text-base font-semibold">
             <span>Total</span>
             <span>{formatPrice(total(sale))}</span>
           </div>
-          <p className="text-sm text-slate-500">Cashier: {sale.cashier}</p>
+          <p className="text-sm text-[var(--color-text-muted)]">Cashier: {sale.cashier}</p>
           <Button onClick={onNewSale} size="lg">
             Start next Sale
           </Button>

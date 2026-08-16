@@ -49,7 +49,7 @@ export function App() {
   if (receipt) {
     return (
       <>
-        <main className="h-screen bg-slate-100 p-6 pb-20">
+        <main className="h-screen bg-[var(--color-background)] p-6 pb-20">
           <Receipt sale={receipt} onNewSale={() => setReceipt(null)} />
         </main>
         <ExitButton sale={sale} />
@@ -59,16 +59,16 @@ export function App() {
 
   return (
     <>
-      <main className="grid h-screen grid-cols-1 gap-6 bg-slate-100 p-6 pb-20 lg:grid-cols-[1fr_320px]">
+      <main className="grid h-screen grid-cols-1 gap-6 bg-[var(--color-background)] p-6 pb-20 lg:grid-cols-[1fr_320px]">
         <section className="overflow-y-auto">
-          <h1 className="mb-4 text-lg font-semibold text-slate-900">Catalog</h1>
+          <h1 className="mb-4 text-lg font-semibold text-[var(--color-text)]">Catalog</h1>
           <ItemGrid items={catalog} onSelect={handleSelectItem} disabled={paying} />
         </section>
         <section className="min-h-0">
           {sale && (
             <SaleSummary sale={sale} onPay={handlePay} onAbandon={handleAbandon} paying={paying} />
           )}
-          {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
+          {error && <p className="mt-3 text-sm text-[var(--color-danger)]">{error}</p>}
         </section>
       </main>
       <ExitButton sale={sale} />

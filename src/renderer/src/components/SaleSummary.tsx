@@ -22,12 +22,14 @@ export function SaleSummary({ sale, onPay, onAbandon, paying }: SaleSummaryProps
       </CardHeader>
       <CardContent className="flex flex-1 flex-col gap-4">
         {sale.lines.length === 0 ? (
-          <p className="text-sm text-slate-500">No Lines yet — select an Item to begin.</p>
+          <p className="text-sm text-[var(--color-text-muted)]">
+            No Lines yet — select an Item to begin.
+          </p>
         ) : (
           <LineList lines={sale.lines} />
         )}
 
-        <div className="mt-auto flex flex-col gap-3 border-t border-slate-200 pt-4">
+        <div className="mt-auto flex flex-col gap-3 border-t border-[var(--color-border)] pt-4">
           <div className="flex items-center justify-between text-base font-semibold">
             <span>Total</span>
             <span>{formatPrice(total(sale))}</span>

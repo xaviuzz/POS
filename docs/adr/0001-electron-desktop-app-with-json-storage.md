@@ -9,5 +9,6 @@ We're building a single-register retail POS with no multi-terminal or multi-loca
 
 ## Consequences
 
+- Catalog and theme files are read-only seed data, packaged via electron-builder's `extraResources` (read from `resourcesPath` when packaged, from the repo's `data/` directory in dev). `sales.json` instead lives in Electron's per-user `userData` directory, so completed sales survive app updates and reinstalls that would otherwise overwrite `resourcesPath`.
 - Multi-register support later means replacing the JSON files with something that handles concurrent writers — a real migration, not a config change.
 - The renderer/main split means all domain logic (Sale, Line, Payment) must be testable as plain TypeScript, independent of Electron — which also made unit testing with Vitest straightforward with no Electron test harness needed for that layer.
