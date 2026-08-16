@@ -1,0 +1,22 @@
+{
+  "name": "item-image",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "pos": {
+    "id": "item-image",
+    "version": "1.0.0",
+    "main": "dist/main.cjs",
+    "renderer": "dist/renderer.js",
+    "slot": "item-card-image"
+  },
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "react": "^19.2.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

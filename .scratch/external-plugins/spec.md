@@ -12,13 +12,21 @@ Move plugins to independently built, independently distributed packages (`docs/a
 
 ## User Stories
 
-1. [ ] As a shop owner, I want to enable or disable an installed plugin from within the app, so I don't need a developer or a manual config edit to change what's active.
-2. [ ] As a shop owner, I want to install a plugin by dropping a folder I was given into a plugins directory, so I can add functionality without a rebuild or a developer.
-3. [ ] As a shop owner, when I change plugin toggles, I want the app to ask me to confirm and then restart itself, so the change takes effect without me having to know to restart manually.
-4. [ ] As a shop owner, I want a broken or incompatible plugin to be skipped rather than crash the register, so a bad plugin doesn't stop me from ringing up sales.
-5. [ ] As a shop owner, I want to see which installed plugins failed to load, so I know something needs attention instead of a feature silently not working.
-6. [ ] As an external plugin author, I want to build my plugin with its own `package.json` and build script producing a self-contained bundle, so I don't need this repo's build system, its dependency versions, or a PR into this repo.
-7. [ ] As a developer, I want `item-image` migrated to the same external-plugin format, so the new mechanism is proven end-to-end by a real plugin before a real external one exists.
+Sliced for atomic, one-at-a-time implementation (see `## Story Sequencing` below) — each story ships with the app fully working, in dependency order.
+
+1. [x] As an external plugin author, I want to build my plugin with its own `package.json` and build script producing a self-contained bundle, so I don't need this repo's build system, its dependency versions, or a PR into this repo.
+2. [ ] As a shop owner, I want the app to discover and load plugins dropped into a plugins directory — with a broken or incompatible plugin skipped rather than crashing the register — proven end-to-end by `item-image` migrated onto this mechanism, so plugin functionality can come from outside this repo without a rebuild.
+3. [ ] As a shop owner, I want to enable or disable an installed plugin from an Options screen, with changes requiring confirmation and an automatic restart to take effect, so I don't need a developer or a manual config edit to change what's active.
+4. [ ] As a shop owner, I want to see which installed plugins failed to load, so I know something needs attention instead of a feature silently not working.
+
+## Story Sequencing
+
+The original slicing (drafted before this repo's code was mapped) had 7 stories that looked independent but weren't — implementing them in listed order would have regressed the app partway through. Re-sliced into the 4 above:
+
+- **Story 1** is prep only: it applies the package/build format to `item-image` without changing how the host loads it, so nothing about the running app changes yet.
+- **Story 2** merges what were four separate-looking stories — directory discovery, "install by dropping a folder," crash-safety, and the `item-image` migration — because they can't ship independently. Swapping the static registry for directory-scanning discovery would drop `item-image` (the app's only plugin) the moment it lands, unless `item-image`'s migration onto the new mechanism lands in the same change. "Install by dropping a folder" isn't separate code on top of discovery — it's discovery observed from the shop owner's side, verified manually rather than built twice. Crash-safety (skip, don't crash) is likewise not a separable follow-up: shipping dynamic loading without failure handling around it isn't an acceptable intermediate state.
+- **Story 3** merges the original enable/disable and confirm+restart stories: a toggle that doesn't persist or restart isn't usable value on its own, and both need Story 2's real discovered-plugin list to have anything to toggle.
+- **Story 4** is genuinely additive — small, and dependent only on Story 2's failure-tracking and Story 3's Options screen already existing.
 
 ## Implementation Decisions
 
@@ -54,3 +62,7 @@ Move plugins to independently built, independently distributed packages (`docs/a
 
 - Governing architecture decision: `docs/adr/0004-external-plugin-loading.md`, which supersedes the static-registry and restart-only-hand-edited-config parts of `docs/adr/0003-plugin-architecture.md`. The extension-point design (fixed card slot, typed data bridge) is unchanged.
 - `item-image`'s own spec (`.scratch/item-image/spec.md`) describes its original, now-superseded implementation; this spec's migration story doesn't rewrite that history, only moves `item-image` onto the new loading mechanism.
+
+## Comments
+
+- Story 1: [plugins/item-image/package.json](../../plugins/item-image/package.json) gains a `pos` field (`{ id, version, main: "dist/main.cjs", renderer: "dist/renderer.js", slot: "item-card-image" }`) and [plugins/item-image/build.mjs](../../plugins/item-image/build.mjs), an esbuild script producing two self-contained bundles: `dist/main.cjs` (CJS, Node platform, only Node builtins left external — matches ADR-0002's `.cjs`-for-main convention) and `dist/renderer.js` (ESM, browser platform, `react` inlined via the plugin's own `dependencies`). `main.ts`/`renderer.tsx`'s `import type` references into this repo's `src/shared`/`@domain` stay as-is — erased by esbuild at build time, so they don't need resolving. This is prep only: `src/main/plugins/registry.ts` and `src/renderer/src/plugins/registry.ts` still statically import the plugin's TypeScript source directly, unchanged; `dist/` is untracked (covered by the existing root `dist/` gitignore rule) and not wired into the running app yet — that's Story 2.

@@ -49,3 +49,11 @@ If the concept you need isn't in the glossary yet, that's a signal — either yo
 If your output contradicts an existing ADR, surface it explicitly rather than silently overriding:
 
 > _Contradicts ADR-0007 (event-sourced orders) — but worth reopening because…_
+
+## Resolving a conflict: supersede, don't rewrite
+
+When the user confirms a flagged conflict should actually be resolved (the old decision reversed, not just extended), write a **new** numbered ADR that supersedes the old one — don't edit the old ADR's decision in place. Add a short blockquote notice at the top of the superseded ADR pointing to the new one, naming exactly which parts are superseded (a reversal is often partial — e.g. the mechanism changes but the extension points chosen stay valid):
+
+> _**Superseded in part by ADR-0004**: the static-registry mechanism and restart-only activation below no longer hold once plugins are authored externally. The extension-point design (fixed card slot, typed data bridge) is unchanged and still governs._
+
+This preserves the historical reasoning trail — why the original decision was made, under what constraints — instead of erasing it, while making the current state immediately discoverable from the old ADR. Precedent: `docs/adr/0004-external-plugin-loading.md` superseding `docs/adr/0003-plugin-architecture.md`.
