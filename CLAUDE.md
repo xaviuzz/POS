@@ -14,7 +14,7 @@ Every test file — React component tests and plain Vitest unit tests alike — 
 
 ### Running the app
 
-`npm run dev` can fail to launch the actual Electron window in some agent sandboxes. See `docs/agents/running-the-app.md` for the cause and workaround before concluding the app itself is broken.
+`npm run dev` can fail to launch the actual Electron window in some agent sandboxes, and any main-process code that restarts the app must guard against dev mode. See `docs/agents/running-the-app.md` for causes, workarounds, and a CDP-scripting technique for manual verification, before concluding the app itself is broken.
 
 ## Coding style
 

@@ -10,7 +10,7 @@ import { appendSale } from '../persistence/salesRepository'
 import { readTheme } from '../persistence/themeRepository'
 import type { IpcChannels } from '../shared/ipc'
 import { CASHIER } from './cashier'
-import { loadPlugins } from './plugins'
+import { loadPlugins, toInstalledPlugins } from './plugins'
 
 protocol.registerSchemesAsPrivileged([
   {
@@ -108,13 +108,8 @@ ipc.handle('getPluginManifests', async () => {
 })
 
 ipc.handle('getInstalledPlugins', async () => {
-  const [{ manifests }, enabledIds] = await Promise.all([pluginsReady, enabledIdsReady])
-  const enabledSet = new Set(enabledIds)
-  return manifests.map((manifest) => ({
-    id: manifest.id,
-    version: manifest.version,
-    enabled: enabledSet.has(manifest.id)
-  }))
+  const [{ manifests, failures }, enabledIds] = await Promise.all([pluginsReady, enabledIdsReady])
+  return toInstalledPlugins(manifests, failures, new Set(enabledIds))
 })
 
 ipc.handle('applyPluginChanges', async (_event, changes) => {

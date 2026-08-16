@@ -21,6 +21,7 @@ export interface PluginManifest {
 
 export interface InstalledPlugin {
   id: string
-  version: string
+  version: string | null
   enabled: boolean
+  failureReason: string | null
 }

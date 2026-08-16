@@ -1,4 +1,5 @@
-import type { PluginManifest, PluginMainModule } from '../../shared/plugin'
+import { basename } from 'node:path'
+import type { InstalledPlugin, PluginManifest, PluginMainModule } from '../../shared/plugin'
 import { discoverPlugins } from './discovery'
 import { loadPluginMainModule } from './loading'
 
@@ -20,7 +21,7 @@ export async function loadPlugins(
   const { plugins, failures: discoveryFailures } = await discoverPlugins(pluginsDir)
 
   const failures: PluginLoadFailure[] = discoveryFailures.map((failure) => ({
-    id: failure.dir,
+    id: basename(failure.dir),
     reason: failure.reason
   }))
   const manifests = plugins.map((plugin) => plugin.manifest)
@@ -40,4 +41,31 @@ export async function loadPlugins(
   }
 
   return { mainModules, manifests, failures }
+}
+
+export function toInstalledPlugins(
+  manifests: PluginManifest[],
+  failures: PluginLoadFailure[],
+  enabledIds: ReadonlySet<string>
+): InstalledPlugin[] {
+  const failureReasons = new Map(failures.map((failure) => [failure.id, failure.reason]))
+  const manifestIds = new Set(manifests.map((manifest) => manifest.id))
+
+  const fromManifests: InstalledPlugin[] = manifests.map((manifest) => ({
+    id: manifest.id,
+    version: manifest.version,
+    enabled: enabledIds.has(manifest.id),
+    failureReason: failureReasons.get(manifest.id) ?? null
+  }))
+
+  const fromDiscoveryFailures: InstalledPlugin[] = failures
+    .filter((failure) => !manifestIds.has(failure.id))
+    .map((failure) => ({
+      id: failure.id,
+      version: null,
+      enabled: false,
+      failureReason: failure.reason
+    }))
+
+  return [...fromManifests, ...fromDiscoveryFailures]
 }

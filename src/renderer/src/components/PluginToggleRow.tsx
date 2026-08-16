@@ -11,7 +11,14 @@ export function PluginToggleRow({ plugin, enabled, onToggle }: PluginToggleRowPr
     <label className="flex items-center justify-between gap-4 rounded-md border border-[var(--color-border)] p-3">
       <span className="flex flex-col">
         <span className="text-sm font-medium text-[var(--color-text)]">{plugin.id}</span>
-        <span className="text-xs text-[var(--color-text-muted)]">v{plugin.version}</span>
+        {plugin.version && (
+          <span className="text-xs text-[var(--color-text-muted)]">v{plugin.version}</span>
+        )}
+        {plugin.failureReason && (
+          <span className="text-xs text-[var(--color-danger)]" title={plugin.failureReason}>
+            Failed to load
+          </span>
+        )}
       </span>
       <input
         type="checkbox"
