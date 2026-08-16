@@ -29,7 +29,10 @@ export default defineConfig({
   },
   build: {
     outDir: path.resolve(__dirname, 'dist'),
-    emptyOutDir: true
+    emptyOutDir: true,
+    dynamicImportVarsOptions: {
+      exclude: [path.resolve(__dirname, 'src/renderer/src/plugins/loadPluginRendererModules.ts')]
+    }
   },
   plugins: [
     react(),

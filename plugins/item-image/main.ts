@@ -63,7 +63,7 @@ export async function resolveItemImages(
   return Object.fromEntries(entries)
 }
 
-export function createItemImagePlugin(pluginDir: string): PluginMainModule<string> {
+function createItemImagePlugin(pluginDir: string): PluginMainModule<string> {
   const catalogPath = join(pluginDir, 'catalog.json')
   const imagesDir = join(pluginDir, 'images')
   return {
@@ -71,3 +71,5 @@ export function createItemImagePlugin(pluginDir: string): PluginMainModule<strin
     getData: (itemIds) => resolveItemImages(catalogPath, imagesDir, itemIds)
   }
 }
+
+export default createItemImagePlugin

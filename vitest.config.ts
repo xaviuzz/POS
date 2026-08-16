@@ -15,6 +15,7 @@ export default defineConfig({
     environment: 'node',
     include: [
       'src/domain/**/*.test.ts',
+      'src/main/**/*.test.ts',
       'src/persistence/**/*.test.ts',
       'src/renderer/**/*.test.tsx',
       'plugins/**/*.test.ts'

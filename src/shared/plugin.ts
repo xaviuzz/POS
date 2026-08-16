@@ -10,3 +10,11 @@ export interface PluginRendererModule<TData> {
   id: string
   render: (item: Item, data: TData) => ReactNode
 }
+
+export interface PluginManifest {
+  id: string
+  version: string
+  main: string
+  renderer: string
+  slot: string
+}

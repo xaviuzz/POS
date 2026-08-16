@@ -1,4 +1,5 @@
 import type { Item, PaymentResult, Sale, Theme } from '../domain/types'
+import type { PluginManifest } from './plugin'
 
 export type IpcChannels = {
   getCatalog: () => Item[]
@@ -10,4 +11,5 @@ export type IpcChannels = {
   getTheme: () => Theme
   getEnabledPlugins: () => string[]
   getPluginData: (pluginId: string, itemIds: string[]) => Record<string, unknown>
+  getPluginManifests: () => PluginManifest[]
 }

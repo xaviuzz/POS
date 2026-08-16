@@ -5,6 +5,8 @@ import { ItemGrid } from '@renderer/components/ItemGrid'
 import { Receipt } from '@renderer/components/Receipt'
 import { SaleSummary } from '@renderer/components/SaleSummary'
 import { loadPluginData, type PluginDataByPlugin } from '@renderer/lib/plugins'
+import { loadPluginRendererModules } from '@renderer/plugins/loadPluginRendererModules'
+import type { PluginRendererModule } from '@shared/plugin'
 
 export function App() {
   const [catalog, setCatalog] = useState<Item[]>([])
@@ -13,13 +15,20 @@ export function App() {
   const [paying, setPaying] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [pluginData, setPluginData] = useState<PluginDataByPlugin>({})
+  const [rendererModules, setRendererModules] = useState<PluginRendererModule<unknown>[]>([])
 
   useEffect(() => {
     Promise.all([window.pos.getCatalog(), window.pos.getCurrentSale()])
       .then(async ([catalogItems, currentSale]) => {
         setCatalog(catalogItems)
         setSale(currentSale)
-        setPluginData(await loadPluginData(catalogItems.map((item) => item.id)))
+        const itemIds = catalogItems.map((item) => item.id)
+        const [data, manifests] = await Promise.all([
+          loadPluginData(itemIds),
+          window.pos.getPluginManifests()
+        ])
+        setPluginData(data)
+        setRendererModules(await loadPluginRendererModules(manifests))
       })
       .catch(() => setError('Failed to load the register. Please restart the app.'))
   }, [])
@@ -70,6 +79,7 @@ export function App() {
             onSelect={handleSelectItem}
             disabled={paying}
             pluginData={pluginData}
+            rendererModules={rendererModules}
           />
         </section>
         <section className="min-h-0">

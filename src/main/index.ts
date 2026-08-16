@@ -1,5 +1,6 @@
-import { join } from 'node:path'
-import { app, BrowserWindow, Menu } from 'electron'
+import { join, relative } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { app, BrowserWindow, Menu, net, protocol } from 'electron'
 import { IpcListener } from '@electron-toolkit/typed-ipc/main'
 import { addItem, createSale, payWithCash } from '../domain/sale'
 import type { Sale } from '../domain/types'
@@ -9,21 +10,33 @@ import { appendSale } from '../persistence/salesRepository'
 import { readTheme } from '../persistence/themeRepository'
 import type { IpcChannels } from '../shared/ipc'
 import { CASHIER } from './cashier'
-import { createPluginMainModules } from './plugins/registry'
+import { loadPlugins } from './plugins'
+
+protocol.registerSchemesAsPrivileged([
+  {
+    scheme: 'plugin',
+    privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true }
+  }
+])
 
 const dataDir = app.isPackaged
   ? join(process.resourcesPath, 'data')
   : join(app.getAppPath(), 'data')
-const pluginsDir = app.isPackaged
-  ? join(process.resourcesPath, 'plugins')
-  : join(app.getAppPath(), 'plugins')
+const pluginsDir = join(app.getPath('userData'), 'plugins')
 const catalogPath = join(dataDir, 'catalog.json')
 const themeConfigPath = join(dataDir, 'theme-config.json')
 const themesDir = join(dataDir, 'themes')
-const pluginsConfigPath = join(dataDir, 'plugins.config.json')
+const pluginsConfigPath = join(app.getPath('userData'), 'plugins.config.json')
 const salesPath = join(app.getPath('userData'), 'sales.json')
 
-const pluginMainModules = createPluginMainModules(pluginsDir)
+const pluginsReady = readEnabledPlugins(pluginsConfigPath).then((enabledIds) =>
+  loadPlugins(pluginsDir, new Set(enabledIds))
+)
+pluginsReady.then(({ failures }) => {
+  for (const failure of failures) {
+    console.warn(`[plugins] Failed to load "${failure.id}": ${failure.reason}`)
+  }
+})
 
 let currentSale: Sale = createSale(CASHIER)
 let paymentInFlight = false
@@ -76,12 +89,39 @@ ipc.handle('quit', () => app.quit())
 
 ipc.handle('getTheme', () => readTheme(themeConfigPath, themesDir))
 
-ipc.handle('getEnabledPlugins', () => readEnabledPlugins(pluginsConfigPath))
-
-ipc.handle('getPluginData', (_event, pluginId, itemIds) => {
-  const plugin = pluginMainModules.find((candidate) => candidate.id === pluginId)
-  return plugin ? plugin.getData(itemIds) : Promise.resolve({})
+ipc.handle('getEnabledPlugins', async () => {
+  const { mainModules } = await pluginsReady
+  return mainModules.map((module) => module.id)
 })
+
+ipc.handle('getPluginData', async (_event, pluginId, itemIds) => {
+  const { mainModules } = await pluginsReady
+  const plugin = mainModules.find((candidate) => candidate.id === pluginId)
+  return plugin ? plugin.getData(itemIds) : {}
+})
+
+ipc.handle('getPluginManifests', async () => {
+  const { mainModules, manifests } = await pluginsReady
+  const loadedIds = new Set(mainModules.map((module) => module.id))
+  return manifests.filter((manifest) => loadedIds.has(manifest.id))
+})
+
+function registerPluginProtocol(): void {
+  protocol.handle('plugin', (request) => {
+    const url = new URL(request.url)
+    const pluginId = url.host
+    const relativePath = decodeURIComponent(url.pathname)
+    const pluginDir = join(pluginsDir, pluginId)
+    const filePath = join(pluginDir, relativePath)
+    const escapesPluginDir = relative(pluginDir, filePath).startsWith('..')
+
+    if (escapesPluginDir) {
+      return new Response('Not found', { status: 404 })
+    }
+
+    return net.fetch(pathToFileURL(filePath).href)
+  })
+}
 
 function createWindow(): void {
   const win = new BrowserWindow({
@@ -103,6 +143,7 @@ function createWindow(): void {
 
 app.whenReady().then(() => {
   Menu.setApplicationMenu(null)
+  registerPluginProtocol()
   createWindow()
 
   app.on('activate', () => {
