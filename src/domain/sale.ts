@@ -20,8 +20,12 @@ export function total(sale: Sale): number {
   return sale.lines.reduce((sum, line) => sum + line.item.price * line.quantity, 0)
 }
 
+export function hasItems(sale: Sale): boolean {
+  return sale.lines.length > 0
+}
+
 export function payWithCash(sale: Sale, now: Date = new Date()): PaymentResult {
-  if (sale.lines.length === 0) {
+  if (!hasItems(sale)) {
     return { ok: false, error: 'Cannot take payment on a Sale with no Lines' }
   }
 

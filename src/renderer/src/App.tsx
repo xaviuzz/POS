@@ -52,7 +52,7 @@ export function App() {
         <main className="h-screen bg-slate-100 p-6 pb-20">
           <Receipt sale={receipt} onNewSale={() => setReceipt(null)} />
         </main>
-        <ExitButton />
+        <ExitButton sale={sale} />
       </>
     )
   }
@@ -71,7 +71,7 @@ export function App() {
           {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
         </section>
       </main>
-      <ExitButton />
+      <ExitButton sale={sale} />
     </>
   )
 }

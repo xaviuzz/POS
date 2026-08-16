@@ -10,8 +10,9 @@ Suggests a commit message for the change currently sitting in the repo — never
 
 1. Run `git status` and `git diff --staged` (or plain `git diff` if nothing is staged) to see the delta.
 2. If the delta covers more than one concern, pick the dominant one — the message describes one change, not a list.
-3. Match that change to exactly one row in the gitmoji table below.
-4. Output exactly one line, nothing else: `<emoji> <imperative summary>` — imperative mood ("Add", not "Added"/"Adds"), no trailing period, short enough to read as a git subject line. Do not wrap it in a code fence or add explanation.
+3. Match that change to exactly one row in the gitmoji table below. Match the literal definition text in the "Use when..." column, not the vibe of the emoji — e.g. 🚀 is deploy/release infrastructure only, never "shipping" a feature (that's ✨); 🎉 is starting a project, not launching a feature within one.
+4. Before outputting, re-read the chosen row's definition against the actual diff and confirm it's a literal match, not just a plausible-sounding one.
+5. Output exactly one line, nothing else: `<emoji> <imperative summary>` — imperative mood ("Add", not "Added"/"Adds"), no trailing period, short enough to read as a git subject line. Do not wrap it in a code fence or add explanation.
 
 ## Gitmoji reference
 

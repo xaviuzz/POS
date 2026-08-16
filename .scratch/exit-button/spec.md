@@ -1,6 +1,6 @@
 # Remove native menu bar, add in-app exit control
 
-Status: in-progress
+Status: done
 
 ## Problem Statement
 
@@ -14,8 +14,8 @@ Suppress the native menu entirely and add a small in-app exit button that quits 
 
 1. [x] As a cashier, I want the app to not show any OS menu bar, so that the screen stays focused on ringing up sales.
 2. [x] As a cashier, I want a visible exit button, so that I can close the register without relying on window-manager controls.
-3. [ ] As a cashier, I want to be asked to confirm before exiting if I have unpaid items on the current sale, so that I don't lose a sale by clicking exit by accident.
-4. [ ] As a cashier, I want to exit immediately with no prompt if the current sale is empty, so that closing the app at the end of a shift is quick.
+3. [x] As a cashier, I want to be asked to confirm before exiting if I have unpaid items on the current sale, so that I don't lose a sale by clicking exit by accident.
+4. [x] As a cashier, I want to exit immediately with no prompt if the current sale is empty, so that closing the app at the end of a shift is quick.
 
 ## Implementation Decisions
 
@@ -39,6 +39,8 @@ Suppress the native menu entirely and add a small in-app exit button that quits 
 
 - Story 1 implemented: `Menu.setApplicationMenu(null)` called unconditionally in `app.whenReady()` (`src/main/index.ts:90`). No unit test added, per Testing Decisions (thin Electron wiring, deferred to e2e).
 - Story 2 implemented: `quit` IPC channel added (`src/shared/ipc.ts`, `src/preload/index.ts`, `src/main/index.ts:71` — `ipc.handle('quit', () => app.quit())`, following the exact `abandonSale` pattern), and a fixed bottom-right pill `ExitButton` (`src/renderer/src/components/ExitButton.tsx`) wired into both screens of `App.tsx`. Clicking it quits unconditionally for now — the confirmation gate (stories 3–4) isn't wired in yet. Styled with `var(--color-danger)`/`var(--color-danger-text)` tokens per the theming spec, which aren't defined in `index.css` yet (theming spec is still `ready-for-agent`), so the button currently renders unstyled/transparent until that spec lands. No unit test added — no branching behavior yet to cover; component tests land with the confirmation modal in story 3, per Testing Decisions.
+- Stories 3 and 4 implemented together, since the Implementation Decision couples them (the modal is skipped exactly when the sale is empty): `ExitButton` (`src/renderer/src/components/ExitButton.tsx`) now takes the current `sale` as a prop and only opens a confirmation dialog when `sale.lines.length > 0`; an empty sale quits immediately via the existing `quit` IPC call. The confirmation is a new `ExitConfirmDialog` component (`src/renderer/src/components/ExitConfirmDialog.tsx`), an in-page modal built from the existing `Card`/`Button` UI primitives (not Electron's native dialog, per the Implementation Decision) with the destructive action styled via the same `--color-danger` tokens as the exit button. `App.tsx` passes `sale` down at both call sites. Confirming/cancelling has no separate `abandonSale` call, per the spec's own reasoning — quitting already discards the in-memory sale.
+  - Testing: added the renderer-side test infra the Testing Decisions called for but that didn't exist yet — `jsdom` and `@testing-library/react` as devDependencies, `src/renderer/**/*.test.tsx` added to `vitest.config.ts`'s `include`, and a `resolve.alias`/`@vitejs/plugin-react` there matching `vite.config.ts` so tests can import `@renderer`/`@domain` and render JSX. `ExitButton.test.tsx` covers exactly what the spec asked for: modal shown only when the sale has lines, confirming invokes `quit` once, cancelling invokes it zero times, plus the immediate-quit path for an empty sale (story 4).
 
 ## Further Notes
 
